@@ -8,10 +8,12 @@
  * デプロイ: Web App / 実行ユーザー=自分 / アクセス=全員（匿名含む）
  */
 
-var DEST_EMAIL = 'kzemi.nakano@gmail.com'; // 2026-11-18 変更（旧: nakano@kzemi.com → 一時 i_am_tomcat@icloud.com）
+var DEST_EMAIL = 'nakano@kzemi.com'; // 2026-11-28 復旧により元のアドレスへ戻す（2026-11-14〜11-28 は障害のため i_am_tomcat@icloud.com → kzemi.nakano@gmail.com に一時変更）
 var SUBJECT = '【Kゼミ中野校】無料体験授業 お申込み';
 var THANKS_URL = 'https://k-zemi.net/thanks.html';
+// 「電話番号」「紹介者」は 2026-11-28 にフォームから削除。台帳の列を保つため並びには残す（メール本文には MAIL_FIELDS のみ載せる）
 var FIELD_ORDER = ['生徒氏名', '保護者氏名', '学年', '学校名', '電話番号', 'メールアドレス', '相談内容・ご質問', '紹介者'];
+var MAIL_FIELDS = ['生徒氏名', '保護者氏名', '学年', '学校名', 'メールアドレス', '相談内容・ご質問'];
 
 function doPost(e) {
   var p = parseFormBody(e);
@@ -21,8 +23,9 @@ function doPost(e) {
     return jsonOut({ success: 'true' });
   }
 
-  // 必須項目チェック（フォーム側の required と同一の6項目で二重防御）
-  var required = ['生徒氏名', '保護者氏名', '学年', '学校名', '電話番号', 'メールアドレス'];
+  // 必須項目チェック（フォーム側の required と同一の5項目で二重防御）
+  // 2026-11-28: 入力の負担を減らすため、フォームから「電話番号」「紹介者」を削除（必須からも除外）
+  var required = ['生徒氏名', '保護者氏名', '学年', '学校名', 'メールアドレス'];
   var missing = required.filter(function (k) { return !p[k]; });
   if (missing.length) {
     return jsonOut({ success: 'false', message: 'required fields missing', missing: missing });
@@ -91,11 +94,11 @@ function doPost(e) {
 /**
  * 塾長が受け取るメール本文を組み立てる。
  * p にはフォームの入力値が入る（キーは FIELD_ORDER の日本語名）。
- * 未入力の任意項目（相談内容・紹介者）が空文字で来ることに注意。
+ * 未入力の任意項目（相談内容）が空文字で来ることに注意。
  */
 function buildMailBody(p) {
   var lines = ['ホームページの無料体験フォームからお申込みが届きました。', ''];
-  FIELD_ORDER.forEach(function (label) {
+  MAIL_FIELDS.forEach(function (label) {
     lines.push('■ ' + label + '：' + (p[label] ? p[label] : '（未記入）'));
   });
   lines.push('');
@@ -342,7 +345,7 @@ function healthCheck() {
   MailApp.sendEmail(ADMIN_EMAIL, '【要確認】Kゼミ問合せフォーム ヘルスチェック異常',
     'Kゼミ問合せフォームの定期チェック（6時間毎）で異常を検知しました。\n\n' +
     problems.map(function (s) { return '・' + s; }).join('\n') +
-    '\n\n確認手順: https://k-zemi.net/ のフォームからテスト送信 → 台帳とkzemi.nakano@gmail.comへの着信を確認。' +
+    '\n\n確認手順: https://k-zemi.net/ のフォームからテスト送信 → 台帳とnakano@kzemi.comへの着信を確認。' +
     '\nスクリプト: https://script.google.com/d/1I69zIFJUZDH9Z2UCI9IyGj_y17qZWuVQcEozVjV-NeZfh8_WeHvP7yFH/edit');
 
   // 送信が成功した後にだけラッチを立てる（先に立てると送信失敗時に12時間無音になる）
