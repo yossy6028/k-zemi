@@ -332,7 +332,7 @@
         "description": "入塾前に実際の個別指導を体験できる無料体験授業。HPの申込フォームまたは電話で申し込めます。"
       },
       "sameAs": [
-        "https://cap-juken.com/"
+        "https://kzemi.hp.peraichi.com/"
       ],
       "subOrganization": {
         "@type": "EducationalOrganization",
@@ -374,6 +374,76 @@
           "h2"
         ]
       }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://k-zemi.net/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "中野駅からKゼミまでの行き方を教えてください。",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "JR中央線・総武線、東京メトロ東西線の中野駅南口から徒歩5分です。所在地は東京都中野区中野2-12-12 中野オクト勧業ビル2Fです。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "どの学年が対象ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "小学生・中学生・高校生・既卒生が対象です。1対1と1対2の個別指導（1コマ60分）から選べます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "中野区の区立中学校の定期テスト対策はできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。中野駅から徒歩5分の場所で30年指導してきた経験から、中野中・中野第二中・中野東中などの区立中の内申点対策・定期テスト対策に対応しています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "私立中高に通う生徒も通えますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。大妻中野・明大中野・佼成学園・日大二中などの私立中高の生徒も指導しています。学校独自のテキストにも合わせて指導します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "中学受験の指導はしていますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "姉妹校の中学受験専門 個別指導塾CAPと連携して対応しています。集団塾の補講としての利用も可能です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "授業料はいくらですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1コマ60分で、1対2は3,000円〜3,900円、1対1は4,500円〜5,200円です（学年・割引の有無で異なります）。詳しくは上の授業料表をご覧ください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "授業の時間帯は？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "月曜〜金曜は16:00〜20:00、土曜は13:00〜20:00です。1コマ60分で、日曜は定休です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "無料体験授業はありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "あります。このページの申込フォーム、またはお電話（03-3382-5707）でお申し込みください。"
+          }
+        }
+      ]
     }
   ]
 }
@@ -641,6 +711,15 @@ section{padding:100px 1.5rem}
 .cta-hours{font-size:.9rem;opacity:.8;margin-bottom:2rem}
 
 /* Access */
+.faq-section{background:var(--bg-alt)}
+.faq-list{max-width:800px;margin:0 auto}
+.faq-item{background:#fff;border-radius:8px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.faq-item summary{cursor:pointer;padding:18px 48px 18px 20px;font-weight:700;color:var(--primary-dark);list-style:none;position:relative}
+.faq-item summary::after{content:'＋';position:absolute;right:20px;top:18px;color:var(--accent)}
+.faq-item[open] summary::after{content:'－'}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::before{content:'Q. ';color:var(--accent)}
+.faq-item p{padding:0 20px 18px;margin:0;line-height:1.8}
 .access-section{background:#fff}
 .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 .access-info{display:flex;flex-direction:column;gap:16px}
@@ -946,21 +1025,13 @@ footer p{font-size:.85rem;opacity:.6;margin-top:8px}
           <label for="school">学校名 <span class="required">＊</span></label>
           <input id="school" name="学校名" type="text" required maxlength="100" placeholder="例：中野中学校">
         </div>
-        <div class="form-row">
-          <label for="phone">電話番号 <span class="required">＊</span></label>
-          <input id="phone" name="電話番号" type="tel" required maxlength="20" placeholder="例：090-0000-0000">
-        </div>
-        <div class="form-row">
+        <div class="form-row form-row-full">
           <label for="email">メールアドレス <span class="required">＊</span></label>
           <input id="email" name="メールアドレス" type="email" required maxlength="254" placeholder="例：sample@example.com">
         </div>
         <div class="form-row form-row-full">
           <label for="message">相談内容・ご質問</label>
           <textarea id="message" name="相談内容・ご質問" rows="5" maxlength="1000" placeholder="お子さんの学習状況やお悩み、塾選びでご検討中のポイントなど、お気軽にご記入ください。"></textarea>
-        </div>
-        <div class="form-row form-row-full">
-          <label for="referrer">紹介者（ご紹介の場合）</label>
-          <input id="referrer" name="紹介者" type="text" maxlength="200" placeholder="例：CAP 細井先生のご紹介、Kゼミ卒業生の○○ など">
         </div>
         <div class="form-row form-row-full" style="text-align:center;margin-top:1rem">
           <button type="submit" class="btn-primary form-submit">この内容で申し込む &#10132;</button>
@@ -969,7 +1040,7 @@ footer p{font-size:.85rem;opacity:.6;margin-top:8px}
         <div class="form-row form-row-full" id="form-fallback" role="alert" style="display:none;background:#FFF8E1;border:1px solid #C9A227;border-radius:12px;padding:20px 24px;text-align:center">
           <p style="font-weight:700;color:#7A5C00;margin-bottom:.6rem">送信結果を確認できませんでした。</p>
           <p style="font-size:.9rem;color:#5D4A00;margin-bottom:1rem">お手数ですが、下記のいずれかの方法でご連絡ください。ご入力いただいた内容はメールに引き継がれます。<br>（すでに送信されていた場合、重複してのご連絡となりますがご容赦ください）</p>
-          <a id="fallback-mailto" href="mailto:kzemi.nakano@gmail.com" class="btn-primary" style="font-size:.95rem;padding:.8rem 1.8rem">メールでこの内容を送る &#10132;</a>
+          <a id="fallback-mailto" href="mailto:nakano@kzemi.com" class="btn-primary" style="font-size:.95rem;padding:.8rem 1.8rem">メールでこの内容を送る &#10132;</a>
           <p style="margin-top:.9rem;font-size:.95rem;color:#5D4A00">お電話でも受け付けています：<a href="tel:03-3382-5707" style="font-weight:700;color:#1B5E20">03-3382-5707</a></p>
         </div>
       </div>
@@ -1014,7 +1085,7 @@ footer p{font-size:.85rem;opacity:.6;margin-top:8px}
         if(el.name && el.name.charAt(0) !== '_' && el.value) lines.push(el.name + '：' + el.value);
       });
       var mail = document.getElementById('fallback-mailto');
-      mail.href = 'mailto:kzemi.nakano@gmail.com'
+      mail.href = 'mailto:nakano@kzemi.com'
         + '?subject=' + encodeURIComponent('【Kゼミ中野校】無料体験授業 お申込み')
         + '&body=' + encodeURIComponent(lines.join('\n') + '\n\n（ホームページのフォームから送信できなかったため、メールでご連絡しています）');
       fallback.style.display = 'block';
@@ -1042,6 +1113,24 @@ footer p{font-size:.85rem;opacity:.6;margin-top:8px}
   </div>
 </section>
 
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="container">
+    <div class="section-label" style="text-align:center;display:block">FAQ</div>
+    <h2 class="section-title" style="text-align:center">よくあるご質問</h2>
+    <div class="faq-list">
+      <details class="faq-item"><summary>中野駅からKゼミまでの行き方を教えてください。</summary><p>JR中央線・総武線、東京メトロ東西線の中野駅南口から徒歩5分です。所在地は東京都中野区中野2-12-12 中野オクト勧業ビル2Fです。</p></details>
+      <details class="faq-item"><summary>どの学年が対象ですか？</summary><p>小学生・中学生・高校生・既卒生が対象です。1対1と1対2の個別指導（1コマ60分）から選べます。</p></details>
+      <details class="faq-item"><summary>中野区の区立中学校の定期テスト対策はできますか？</summary><p>はい。中野駅から徒歩5分の場所で30年指導してきた経験から、中野中・中野第二中・中野東中などの区立中の内申点対策・定期テスト対策に対応しています。</p></details>
+      <details class="faq-item"><summary>私立中高に通う生徒も通えますか？</summary><p>はい。大妻中野・明大中野・佼成学園・日大二中などの私立中高の生徒も指導しています。学校独自のテキストにも合わせて指導します。</p></details>
+      <details class="faq-item"><summary>中学受験の指導はしていますか？</summary><p>姉妹校の中学受験専門 個別指導塾CAPと連携して対応しています。集団塾の補講としての利用も可能です。</p></details>
+      <details class="faq-item"><summary>授業料はいくらですか？</summary><p>1コマ60分で、1対2は3,000円〜3,900円、1対1は4,500円〜5,200円です（学年・割引の有無で異なります）。詳しくは上の授業料表をご覧ください。</p></details>
+      <details class="faq-item"><summary>授業の時間帯は？</summary><p>月曜〜金曜は16:00〜20:00、土曜は13:00〜20:00です。1コマ60分で、日曜は定休です。</p></details>
+      <details class="faq-item"><summary>無料体験授業はありますか？</summary><p>あります。このページの申込フォーム、またはお電話（03-3382-5707）でお申し込みください。</p></details>
+    </div>
+  </div>
+</section>
+
 <!-- Access -->
 <section class="access-section" id="access">
   <div class="container">
@@ -1051,7 +1140,7 @@ footer p{font-size:.85rem;opacity:.6;margin-top:8px}
       <div class="access-info">
         <div class="access-row"><span class="access-label">所在地</span><span class="access-value">〒164-0001 東京都中野区中野2-12-12 中野オクト勧業ビル2F</span></div>
         <div class="access-row"><span class="access-label">電話</span><span class="access-value"><a href="tel:03-3382-5707">03-3382-5707</a></span></div>
-        <div class="access-row"><span class="access-label">メール</span><span class="access-value"><a href="mailto:kzemi.nakano@gmail.com">kzemi.nakano@gmail.com</a></span></div>
+        <div class="access-row"><span class="access-label">メール</span><span class="access-value"><a href="mailto:nakano@kzemi.com">nakano@kzemi.com</a></span></div>
         <div class="access-row"><span class="access-label">アクセス</span><span class="access-value">中野駅南口より徒歩5分</span></div>
       </div>
       <div class="access-map">
