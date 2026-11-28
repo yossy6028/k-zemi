@@ -101,6 +101,10 @@ function buildMailBody(p) {
   MAIL_FIELDS.forEach(function (label) {
     lines.push('■ ' + label + '：' + (p[label] ? p[label] : '（未記入）'));
   });
+  // 旧フォーム（キャッシュ表示や切替前のページ）から届いた値は捨てずに載せる
+  FIELD_ORDER.forEach(function (label) {
+    if (MAIL_FIELDS.indexOf(label) === -1 && p[label]) lines.push('■ ' + label + '：' + p[label]);
+  });
   lines.push('');
   lines.push('送信日時：' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm'));
   lines.push('（このメールはフォーム送信システムから自動送信されています。返信すると保護者の方に直接届きます）');
