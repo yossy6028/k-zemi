@@ -3,6 +3,7 @@
 posts/*.md を読み取り → 各記事HTML + ブログインデックスを再生成
 依存: 標準ライブラリのみ"""
 import os, re, sys, glob, base64, datetime, html as html_lib
+from urllib.parse import quote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 POSTS_DIR = os.path.join(BASE, "posts")
@@ -297,8 +298,9 @@ footer p{{font-size:.85rem;opacity:.6;margin-top:8px}}
 
 def header_html(blog_active=False, depth=0):
     """depth: 0=ブログ, 1=記事個別ページ"""
-    prefix = "../index.html" if depth == 0 else "../../index.html"
-    blog_link = "./index.html" if depth == 0 else "../index.html"
+    # 内部リンクは正規URL（canonical）と同じ「/」終わりの形にそろえる
+    prefix = "/"
+    blog_link = "/blog/"
     blog_class = ' class="active"' if blog_active else ""
     return f"""
 <header class="header" id="header">
@@ -344,7 +346,7 @@ def footer_html():
 
 
 def floating_cta(depth=0):
-    href = "../index.html#contact-form" if depth == 0 else "../../index.html#contact-form"
+    href = "/#contact-form"
     return f"""
 <div class="floating-cta">
   <a href="{href}" aria-label="無料体験を申し込む">
@@ -456,7 +458,7 @@ def render_post_page(post, related_posts):
         rcolor = _safe_color(rfm.get("category_color", "#1B5E20"))
         rslug = _safe_slug(rfm.get("slug", ""))
         related_cards.append(f"""
-        <a href="../{rslug}/index.html" class="related-card">
+        <a href="/blog/{rslug}/" class="related-card">
           <div class="related-thumb" style="background:linear-gradient(135deg,{rcolor},{rcolor}cc)">
             <span>{esc(rfm.get("category",""))}</span>
           </div>
@@ -474,6 +476,7 @@ def render_post_page(post, related_posts):
     read_time_esc = esc(fm.get("read_time", "約5分"))
     slug_safe = _safe_slug(fm.get("slug", ""))
     canonical_url = f"https://k-zemi.net/blog/{slug_safe}/" if slug_safe else "https://k-zemi.net/blog/"
+    share_url = quote(canonical_url, safe='')
     # date を ISO 形式に変換（JSON-LD datePublished 用）
     raw_date = fm.get("date", "")
     try:
@@ -481,14 +484,26 @@ def render_post_page(post, related_posts):
         iso_date = datetime.datetime.strptime(_d, "%Y-%m-%d").date().isoformat()
     except Exception:
         iso_date = datetime.date.today().isoformat()
-    lead_for_meta_raw = ""
-    for b in blocks:
-        if b["type"] == "p":
-            # b["text"] は inline() で既にエスケープ済み HTML。strip でテキスト化したものを再エスケープ
-            lead_for_meta_raw = re.sub(r'<[^>]+>', '', b["text"])[:120]
-            break
-    # render_blocks の出力結果はHTML（escape済み）を含むので、descriptionに入れる前にデコード→再エスケープ
-    lead_for_meta_text = html_lib.unescape(lead_for_meta_raw)
+    # メタディスクリプション:
+    #   1) 記事の先頭（frontmatter）に description: があればそれを使う
+    #   2) なければ本文の段落を、見出しと同じ1行目は飛ばして110字以上になるまでつなぎ、120字で切る
+    #      （1段落目が短いと説明文が短くなり、検索結果での説明が不足するため）
+    fm_desc = (fm.get("description") or "").strip()
+    if fm_desc:
+        lead_for_meta_text = fm_desc
+    else:
+        parts = []
+        for b in blocks:
+            if b["type"] != "p":
+                continue
+            # b["text"] は inline() で既にエスケープ済み HTML。タグを除いてテキスト化する
+            t = html_lib.unescape(re.sub(r'<[^>]+>', '', b["text"])).strip()
+            if not t or t == raw_title.strip():
+                continue
+            parts.append(t)
+            if len("".join(parts)) >= 110:
+                break
+        lead_for_meta_text = "".join(parts)[:120]
     lead_for_meta = esc(lead_for_meta_text)
 
     # JSON-LD: Article 型 (ブログ記事を Google が構造化データとして認識する)
@@ -562,7 +577,7 @@ def render_post_page(post, related_posts):
   <div class="post-hero-overlay"></div>
   <div class="post-hero-content">
     <div class="breadcrumb">
-      <a href="../../index.html">ホーム</a>　&gt;　<a href="../index.html">お知らせ・ブログ</a>　&gt;　{category_esc}
+      <a href="/">ホーム</a>　&gt;　<a href="/blog/">お知らせ・ブログ</a>　&gt;　{category_esc}
     </div>
     <div class="post-hero-meta">
       <span class="post-category-badge" style="color:{cat_color}">{category_esc}</span>
@@ -578,7 +593,7 @@ def render_post_page(post, related_posts):
     <div class="post-cta-block">
       <h3>無料体験授業 受付中</h3>
       <p>記事をお読みいただきありがとうございました。<br>Kゼミ中野校では、随時無料体験授業を実施しています。お気軽にお申込みください。</p>
-      <a href="../../index.html#contact-form" class="post-cta-btn">無料体験を申し込む &#10132;</a>
+      <a href="/#contact-form" class="post-cta-btn">無料体験を申し込む &#10132;</a>
     </div>
     <div class="post-tags">
 {tags_html}
@@ -586,9 +601,9 @@ def render_post_page(post, related_posts):
     <div class="post-share">
       <div class="post-share-label">この記事をシェアする</div>
       <div class="post-share-buttons">
-        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?text={esc(raw_title)}" target="_blank" rel="noopener">X (Twitter)</a>
-        <a class="share-btn share-fb" href="https://www.facebook.com/sharer/sharer.php" target="_blank" rel="noopener">Facebook</a>
-        <a class="share-btn share-line" href="https://social-plugins.line.me/lineit/share" target="_blank" rel="noopener">LINE</a>
+        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?text={quote(raw_title, safe='')}&amp;url={share_url}" target="_blank" rel="noopener">X (Twitter)</a>
+        <a class="share-btn share-fb" href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener">Facebook</a>
+        <a class="share-btn share-line" href="https://social-plugins.line.me/lineit/share?url={share_url}" target="_blank" rel="noopener">LINE</a>
       </div>
     </div>
   </article>
@@ -603,7 +618,7 @@ def render_post_page(post, related_posts):
 {related_html}
     </div>
     <div class="back-block">
-      <a href="../index.html">&#10132; ブログ一覧に戻る</a>
+      <a href="/blog/">&#10132; ブログ一覧に戻る</a>
     </div>
   </div>
 </section>
@@ -678,7 +693,7 @@ def render_index_page(posts):
         hero_label = fm.get("hero_label") or fm.get("category", "")
         # excerpt は render_blocks の inline() 通過済み（escape 済）→ そのまま挿入可
         cards.append(f"""
-        <a href="./{slug}/index.html" class="blog-card">
+        <a href="/blog/{slug}/" class="blog-card">
           <div class="blog-card-thumb" style="background:linear-gradient(135deg,{cat_color},{cat_color}cc)">
             <span class="blog-thumb-label">{esc(hero_label)}</span>
           </div>
@@ -700,7 +715,7 @@ def render_index_page(posts):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ブログ｜{SCHOOL_NAME} 中野校</title>
-<meta name="description" content="個別指導塾Kゼミ中野校のブログ。お知らせ・学習コラム・受験対策情報をお届けします。">
+<meta name="description" content="個別指導塾Kゼミ中野校（中野駅南口徒歩5分）のブログです。冬期講習・夏期講習や定期試験対策キャンペーンなどのお知らせ、学習コラム、受験対策情報をお届けします。無料体験授業のご案内も、こちらで随時お知らせしています。ぜひご覧ください。">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://k-zemi.net/blog/">
 <link rel="icon" type="image/png" sizes="32x32" href="https://k-zemi.net/images/favicon-32x32.png">
@@ -711,7 +726,7 @@ def render_index_page(posts):
 
 <!-- Open Graph -->
 <meta property="og:title" content="ブログ｜{SCHOOL_NAME} 中野校">
-<meta property="og:description" content="個別指導塾Kゼミ中野校のブログ。お知らせ・学習コラム・受験対策情報をお届けします。">
+<meta property="og:description" content="個別指導塾Kゼミ中野校（中野駅南口徒歩5分）のブログです。冬期講習・夏期講習や定期試験対策キャンペーンなどのお知らせ、学習コラム、受験対策情報をお届けします。無料体験授業のご案内も、こちらで随時お知らせしています。ぜひご覧ください。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://k-zemi.net/blog/">
@@ -723,7 +738,7 @@ def render_index_page(posts):
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ブログ｜{SCHOOL_NAME} 中野校">
-<meta name="twitter:description" content="個別指導塾Kゼミ中野校のブログ。お知らせ・学習コラム・受験対策情報をお届けします。">
+<meta name="twitter:description" content="個別指導塾Kゼミ中野校（中野駅南口徒歩5分）のブログです。冬期講習・夏期講習や定期試験対策キャンペーンなどのお知らせ、学習コラム、受験対策情報をお届けします。無料体験授業のご案内も、こちらで随時お知らせしています。ぜひご覧ください。">
 <meta name="twitter:image" content="https://k-zemi.net/images/ogp.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -742,7 +757,7 @@ def render_index_page(posts):
     <h1>お知らせ・ブログ</h1>
     <p>Kゼミ中野校からのお知らせ・受験情報・学習コラムをお届けします。中野で30年、子どもたちの学びに寄り添ってきた塾長と講師陣の視点から、保護者と生徒に役立つ情報を発信していきます。</p>
     <div class="breadcrumb">
-      <a href="../index.html">ホーム</a>　&gt;　お知らせ・ブログ
+      <a href="/">ホーム</a>　&gt;　お知らせ・ブログ
     </div>
   </div>
 </section>
@@ -758,7 +773,7 @@ def render_index_page(posts):
 {cards_html}
     </div>
     <div class="back-to-home">
-      <a href="../index.html">&#10132; ホームに戻る</a>
+      <a href="/">&#10132; ホームに戻る</a>
     </div>
   </div>
 </section>
@@ -910,7 +925,7 @@ def update_main_index_latest_posts(posts):
         date = esc(fm.get("date", ""))
         # カテゴリ色は本体HPでは accent (#C9A227) で統一（HP全体の意匠維持）
         cards.append(
-            f'<a href="./blog/{slug}/index.html" class="latest-post-card" '
+            f'<a href="/blog/{slug}/" class="latest-post-card" '
             f'style="display:block;background:#fff;border-radius:12px;padding:24px 28px;'
             f'border-left:5px solid #C9A227;box-shadow:0 6px 24px rgba(0,0,0,.06);'
             f'text-decoration:none;color:inherit;transition:transform .25s, box-shadow .25s;'
